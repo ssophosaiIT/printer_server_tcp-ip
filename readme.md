@@ -80,11 +80,15 @@
   </li>
   <li>
     เมื่อกด <strong>Finish</strong> โปรแกรมจะเปิดทำงานขึ้นมาทันที
-  </li>
+  </li>  
 </ol>
 
 <blockquote>
   <strong>💡 เคล็ดลับ (Pin to Start):</strong> หากต้องการปักหมุดโปรแกรมไว้หน้าหลัก Start Menu ให้กดปุ่ม Windows ค้นหา <code>Rust Printer Server (GUI)</code> จากนั้นคลิกขวาแล้วเลือก <strong>Pin to Start</strong>
+  •
+    <a href="https://github.com/ssophosaiIT/printer_server_tcp-ip/raw/main/docs/ชื่อไฟล์คู่มือ.pdf">
+      <strong>📄 ดาวน์โหลดคู่มือการใช้งาน (.pdf)</strong>
+    </a>
 </blockquote>
 
 <hr />
