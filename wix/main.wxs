@@ -1,0 +1,187 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+    <Product
+        Id='*'
+        Name='RustPrinterServer'
+        UpgradeCode='7A962590-A6AD-4095-ACD8-425152C20C98'
+        Manufacturer='Kritsanu Krunsaw'
+        Language='1033'
+        Codepage='1252'
+        Version='$(var.Version)'>
+
+        <Package Id='*'
+            Keywords='Installer'
+            Description='Rust Printer Server Installer'
+            Manufacturer='Phibun Mangsahan Hospital (PBH)'
+            InstallerVersion='450'
+            Languages='1033'
+            Compressed='yes'
+            SummaryCodepage='1252'
+            InstallScope='perMachine'
+            InstallPrivileges='elevated' />
+
+        <MajorUpgrade
+            Schedule='afterInstallInitialize'
+            DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.' />
+
+        <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1' />
+        <Property Id='DiskPrompt' Value='rust_print_server Installation' />
+        <Property Id='MSIUSEREALADMINDETECTION' Value='1' />
+
+        <!-- โครงสร้างโฟลเดอร์ติดตั้ง: C:\Users\<Username>\AppData\Roaming\RustPrinterServer -->
+        <Directory Id='TARGETDIR' Name='SourceDir'>
+            <Directory Id='AppDataFolder'>
+                <Directory Id='APPLICATIONFOLDER' Name='RustPrinterServer'>
+                    <Component Id='binary0' Guid='D4E5F6A7-B8C9-4012-8345-67890ABCDEF1'>
+                        <File
+                            Id='exe0'
+                            Name='rust_print_server.exe'
+                            DiskId='1'
+                            Source='$(var.CargoTargetBinDir)\rust_print_server.exe' />
+                        <RemoveFolder Id='RemoveAppFolder' On='uninstall' />
+                        <RegistryValue
+                            Root='HKCU'
+                            Key='Software\PBH\RustPrinterServer'
+                            Name='installed'
+                            Type='integer'
+                            Value='1'
+                            KeyPath='yes' />
+                    </Component>
+
+                    <!-- Shortcut ในโฟลเดอร์ติดตั้ง -->
+                    <Component Id='AppShortcuts' Guid='E1F2A3B4-C5D6-4789-8012-34567890ABCD'>
+                        <Shortcut
+                            Id='GuiShortcut'
+                            Name='Rust Printer Server (GUI)'
+                            Target='[APPLICATIONFOLDER]rust_print_server.exe'
+                            WorkingDirectory='APPLICATIONFOLDER' />
+                        <Shortcut
+                            Id='CliShortcut'
+                            Name='Rust Printer Server (CLI)'
+                            Target='[APPLICATIONFOLDER]rust_print_server.exe'
+                            Arguments='--cli'
+                            WorkingDirectory='APPLICATIONFOLDER' />
+                        <RegistryValue
+                            Root='HKCU'
+                            Key='Software\PBH\RustPrinterServer'
+                            Name='shortcuts'
+                            Type='integer'
+                            Value='1'
+                            KeyPath='yes' />
+                    </Component>
+
+                    <Component Id='Path' Guid='CA1BE0BD-7D99-4185-8BA3-1EAAF739992F'>
+                        <Environment
+                            Id='PATH'
+                            Name='PATH'
+                            Value='[APPLICATIONFOLDER]'
+                            Permanent='no'
+                            Part='last'
+                            Action='set'
+                            System='yes' />
+                        <RegistryValue
+                            Root='HKCU'
+                            Key='Software\PBH\RustPrinterServer'
+                            Name='path_added'
+                            Type='integer'
+                            Value='1'
+                            KeyPath='yes' />
+                    </Component>
+                </Directory>
+            </Directory>
+
+            <!-- Start Menu -->
+            <Directory Id='ProgramMenuFolder'>
+                <Directory Id='ApplicationProgramsFolder' Name='Rust Printer Server'>
+                    <Component Id='StartMenuShortcuts' Guid='F1E2D3C4-B5A6-4987-9123-4567890ABCDE'>
+                        <Shortcut
+                            Id='StartMenuGui'
+                            Name='Rust Printer Server (GUI)'
+                            Target='[APPLICATIONFOLDER]rust_print_server.exe'
+                            WorkingDirectory='APPLICATIONFOLDER' />
+                        <Shortcut
+                            Id='StartMenuCli'
+                            Name='Rust Printer Server (CLI)'
+                            Target='[APPLICATIONFOLDER]rust_print_server.exe'
+                            Arguments='--cli'
+                            WorkingDirectory='APPLICATIONFOLDER' />
+                        <RemoveFolder Id='CleanUpStartMenu' On='uninstall' />
+                        <RegistryValue
+                            Root='HKCU'
+                            Key='Software\PBH\RustPrinterServer'
+                            Name='startmenu'
+                            Type='integer'
+                            Value='1'
+                            KeyPath='yes' />
+                    </Component>
+                </Directory>
+            </Directory>
+
+            <!-- เปิดอัตโนมัติเมื่อเข้า Windows (Startup Folder) -->
+            <Directory Id='StartupFolder'>
+                <Component Id='StartupShortcutComp' Guid='A9B8C7D6-E5F4-4321-8765-43210FEDCBA9'>
+                    <Shortcut
+                        Id='StartupShortcut'
+                        Name='Rust Printer Server'
+                        Target='[APPLICATIONFOLDER]rust_print_server.exe'
+                        WorkingDirectory='APPLICATIONFOLDER' />
+                    <RegistryValue
+                        Root='HKCU'
+                        Key='Software\PBH\RustPrinterServer'
+                        Name='startup'
+                        Type='integer'
+                        Value='1'
+                        KeyPath='yes' />
+                </Component>
+            </Directory>
+        </Directory>
+
+        <Feature
+            Id='Binaries'
+            Title='Application'
+            Description='Installs Rust Printer Server.'
+            Level='1'
+            ConfigurableDirectory='APPLICATIONFOLDER'
+            AllowAdvertise='no'
+            Display='expand'
+            Absent='disallow'>
+
+            <ComponentRef Id='binary0' />
+            <ComponentRef Id='AppShortcuts' />
+            <ComponentRef Id='StartMenuShortcuts' />
+            <ComponentRef Id='StartupShortcutComp' />
+
+            <Feature
+                Id='Environment'
+                Title='PATH Environment Variable'
+                Description='Add the install location of the [ProductName] executable to the PATH system environment variable.'
+                Level='1'
+                Absent='allow'>
+                <ComponentRef Id='Path' />
+            </Feature>
+        </Feature>
+
+        <SetProperty Id='ARPINSTALLLOCATION' Value='[APPLICATIONFOLDER]' After='CostFinalize' />
+
+        <!-- คำสั่งเปิดโปรแกรมอัตโนมัติทันทีหลังติดตั้งเสร็จ -->
+        <CustomAction
+            Id='LaunchApplication'
+            FileKey='exe0'
+            ExeCommand=''
+            Execute='immediate'
+            Impersonate='yes'
+            Return='asyncNoWait' />
+
+        <InstallExecuteSequence>
+            <Custom Action='LaunchApplication' After='InstallFinalize'>NOT Installed</Custom>
+        </InstallExecuteSequence>
+
+        <UI>
+            <UIRef Id='WixUI_FeatureTree' />
+            <Publish Dialog='WelcomeDlg' Control='Next' Event='NewDialog' Value='CustomizeDlg' Order='99'>1</Publish>
+            <Publish Dialog='CustomizeDlg' Control='Back' Event='NewDialog' Value='WelcomeDlg' Order='99'>1</Publish>
+        </UI>
+
+    </Product>
+</Wix>

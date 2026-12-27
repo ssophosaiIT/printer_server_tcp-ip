@@ -1,0 +1,1 @@
+New-NetFirewallRule -DisplayName "Rust Printer Server (TCP 1340)" -Direction Inbound -LocalPort 1340 -Protocol TCP -Action Allow -Profile Private
